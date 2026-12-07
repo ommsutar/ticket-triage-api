@@ -3,6 +3,10 @@ import os
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, URL
+from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.orm import sessionmaker
+
+
 
 load_dotenv()
 
@@ -16,3 +20,20 @@ DATABASE_URL = URL.create(
 )
 
 engine = create_engine(DATABASE_URL)
+
+class Base(DeclarativeBase):
+    pass
+
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
